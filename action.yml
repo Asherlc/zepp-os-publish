@@ -1,0 +1,32 @@
+name: Zepp OS Publish
+description: Submit Zepp OS app and Workout Extension updates for review through the unofficial Zepp API
+branding:
+  icon: upload-cloud
+  color: blue
+inputs:
+  email:
+    description: Zepp account email.
+    required: true
+  password:
+    description: Zepp account password.
+    required: true
+  package:
+    description: Path to the built Zepp .zab package.
+    required: true
+  release-notes:
+    description: English release notes (1–200 characters, required for submission).
+    required: false
+  dry-run:
+    description: Validate the update without submitting it. Must be exactly true or false.
+    required: false
+    default: 'true'
+outputs:
+  status:
+    description: Result status (would-submit, submitted, skipped, or failed).
+  app-id:
+    description: Public Zepp app ID from the package.
+  version:
+    description: Package version.
+runs:
+  using: node24
+  main: dist/index.mjs
