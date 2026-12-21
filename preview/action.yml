@@ -1,0 +1,41 @@
+name: Zepp OS Preview QR
+description: Build a Zepp OS preview and upload it for a T-Rex 3 installation QR code
+inputs:
+  project:
+    description: Project directory containing app.json and an installed Zeus CLI
+    required: false
+    default: .
+  target:
+    description: Device target
+    required: false
+    default: Amazfit T-Rex 3
+  app-token:
+    description: Zeus US2 session app token
+    required: true
+  user-id:
+    description: Zeus US2 session user ID
+    required: true
+outputs:
+  qr-path:
+    description: Runner temporary path to the installation QR PNG
+    value: ${{ steps.preview.outputs.qr-path }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        if ! command -v qrencode >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y qrencode
+        fi
+    - id: preview
+      shell: bash
+      env:
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_APP_TOKEN: ${{ inputs.app-token }}
+        INPUT_USER_ID: ${{ inputs.user-id }}
+      run: |
+        set -euo pipefail
+        node "$GITHUB_ACTION_PATH/preview.mjs"

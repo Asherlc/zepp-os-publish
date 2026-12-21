@@ -45,6 +45,28 @@ To submit, replace the check step with the following step. Set `dry-run` to exac
 
 The action checks the uploaded app ID, version, size and device targets before requesting review. It reuses the listing metadata and updates the device list and English release notes. A final read must show the requested version pending review. Zepp decides whether to approve the release.
 
+## Build a Zepp preview QR code
+
+After installing the project dependencies and preparing the production build, use the `preview/` composite action only in a trusted push to `main` on an Ubuntu runner. Stage the release `.zab` before the preview step because Zeus replaces the project’s `dist/` output while building the preview. Store the current US2 Zeus session values in `ZEPP_APP_TOKEN` and `ZEPP_USER_ID` secrets. Refresh those secrets when the session expires. Zeus says the generated QR code expires after 7 days. The `steps.preview.outputs.qr-path` output is the local path to the PNG file.
+
+```yaml
+- name: Preserve release package
+  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  run: mkdir -p release-files && cp dist/*.zab release-files/
+- name: Build T-Rex 3 preview QR
+  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  id: preview
+  uses: Asherlc/zepp-os-publish/preview@<reviewed-commit-sha>
+  with:
+    app-token: ${{ secrets.ZEPP_APP_TOKEN }}
+    user-id: ${{ secrets.ZEPP_USER_ID }}
+- name: Stage preview QR
+  if: steps.preview.outcome == 'success'
+  env:
+    QR_PATH: ${{ steps.preview.outputs.qr-path }}
+  run: cp "$QR_PATH" release-files/crux-trex3.png
+```
+
 ## Inputs
 
 | Input | Required | Value |
